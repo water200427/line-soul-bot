@@ -1,0 +1,20 @@
+{
+  "worker_url": "https://my-line-soul-bot.YOUR_SUBDOMAIN.workers.dev",
+  "sidecar_secret": "REPLACE_WITH_SHARED_SECRET",
+  "poll_interval_sec": 3.0,
+  "job_timeout_sec": 210,
+  "max_workers": 2,
+  "lock_port": 58429,
+  "archive_after_done": true,
+  "model_map": {
+    "think": "gemini-4-hydrogen-medium",
+    "deep": "gemini-4-neon-medium",
+    "hydrogen": "gemini-4-hydrogen-medium",
+    "hydrogen-high": "gemini-4-hydrogen-high",
+    "neon": "gemini-4-neon-medium",
+    "neon-high": "gemini-4-neon-high",
+    "carbon": "gemini-4-carbon-medium",
+    "claude": "claude-sonnet-5-5-medium",
+    "opus": "claude-opus-5-5-medium"
+  }
+}

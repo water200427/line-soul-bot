@@ -1,0 +1,43 @@
+name = "my-line-soul-bot"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[observability]
+enabled = true
+
+[vars]
+# ============================================================
+# 1. API 方案檔位："free"（0 元免費層）或 "paid"（Google AI Studio Pay-as-you-go）
+#    - free：預設關閉原生 Google Search（Free Tier 配額常為 0），改走內建免費工具包
+#    - paid：預設開啟原生 Google Search Grounding、雲端 /think & /deep 思考模型、以及雲端背景自動長期記憶
+# ============================================================
+API_TIER = "free"
+
+# 2. 日常對話三層自動容錯模型鏈（可先在私聊輸入 /benchmark 實測自己 API Key 的可用模型與速度）
+GEMINI_PRIMARY_MODEL = "gemini-3-flash-preview"
+GEMINI_SECONDARY_MODEL = "gemini-3.6-flash"
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+
+# 3. 雲端認真／深度思考模式專用模型（未填時自動沿用主模型；課金版推薦在 /benchmark 後填入高階模型）
+GEMINI_THINK_MODEL = "gemini-3-flash-preview"
+GEMINI_DEEP_MODEL = "gemini-3.1-pro-preview"
+GEMINI_MEMORY_MODEL = "gemini-3.5-flash-lite"
+
+# 4. 功能開關（留空 "auto" 則依 API_TIER 自動決定；亦可強制填 "true" / "false"）
+ENABLE_GOOGLE_SEARCH = "auto"
+AUTO_MEMORY_ENABLED = "auto"
+AUTO_MEMORY_MIN_MESSAGES = "12"
+
+# 5. 對話記憶與互動節奏
+MAX_HISTORY_MESSAGES = "100"
+TYPING_DELAY_ENABLED = "true"
+
+# 6. 選填：覆寫 config/persona.ts 的群組額外喚醒詞（逗號分隔；留空則使用 persona.ts 設定）
+BOT_TRIGGER_KEYWORDS = ""
+
+# 7. Cloudflare D1 資料庫綁定（執行 `npx wrangler d1 create line-soul-bot-db` 後填入 database_id，或直接執行 `npm run setup`）
+[[d1_databases]]
+binding = "DB"
+database_name = "line-soul-bot-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"

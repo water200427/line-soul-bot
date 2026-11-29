@@ -1,0 +1,35 @@
+name = "my-line-soul-bot"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[observability]
+enabled = true
+
+[vars]
+# "free"（0 元免費層）或 "paid"（Google AI Studio Pay-as-you-go 課金強化）
+API_TIER = "free"
+
+# 日常對話三層自動容錯模型鏈（可用私聊 /benchmark 實測你的 API Key）
+GEMINI_PRIMARY_MODEL = "gemini-3-flash-preview"
+GEMINI_SECONDARY_MODEL = "gemini-3.6-flash"
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+
+# 雲端 /think、/deep 與背景長期記憶模型（課金版可依 /benchmark 調整為旗艦模型）
+GEMINI_THINK_MODEL = "gemini-3-flash-preview"
+GEMINI_DEEP_MODEL = "gemini-3.1-pro-preview"
+GEMINI_MEMORY_MODEL = "gemini-3.5-flash-lite"
+
+# "auto" 會依 API_TIER 自動切換（free=false, paid=true），也可強制填 "true" 或 "false"
+ENABLE_GOOGLE_SEARCH = "auto"
+AUTO_MEMORY_ENABLED = "auto"
+AUTO_MEMORY_MIN_MESSAGES = "12"
+
+MAX_HISTORY_MESSAGES = "100"
+TYPING_DELAY_ENABLED = "true"
+BOT_TRIGGER_KEYWORDS = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "line-soul-bot-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"

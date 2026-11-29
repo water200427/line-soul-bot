@@ -1,0 +1,15 @@
+# 本機開發或批次上傳 Cloudflare Secrets 參考（請勿將真實金鑰提交至 Git）
+# 全平台（macOS / Linux / Windows）皆建議直接執行 `npm run secrets:upload` 安全上傳
+
+# 必填（3 把核心金鑰）
+GEMINI_API_KEY="YOUR_GOOGLE_AI_STUDIO_API_KEY"
+LINE_CHANNEL_SECRET="YOUR_LINE_CHANNEL_SECRET"
+LINE_CHANNEL_ACCESS_TOKEN="YOUR_LINE_CHANNEL_ACCESS_TOKEN"
+
+# 選填：白名單 LINE userId（逗號分隔；可私訊機器人輸入 /whoami 取得）
+# - 填 "*" 表示所有成員皆可使用 /think、/deep、/memory
+# - 留空時，私聊預設允許自己使用雲端 /think、/deep，群組則僅限白名單
+# BOT_ADMIN_USER_IDS="Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# 選填：若要搭配本機 Antigravity Sidecar 借腦，設定一組自訂隨機長密鑰
+# SIDECAR_SECRET="REPLACE_WITH_LONG_RANDOM_SECRET"

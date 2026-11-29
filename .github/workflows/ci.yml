@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  typecheck-and-test:
+    name: TypeScript Typecheck, Scripts & Unit Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check CLI scripts syntax
+        run: |
+          node --check scripts/setup.mjs
+          node --check scripts/run-d1-migrations.mjs
+          node --check scripts/upload-secrets.mjs
+          node --check scripts/check-logs.mjs
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest unit tests
+        run: npm test
+
+  sidecar-uv-check:
+    name: Optional Sidecar (uv + Ruff + Pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync Sidecar dev environment with uv
+        working-directory: sidecar
+        run: uv sync --group dev
+
+      - name: Lint & Syntax check
+        working-directory: sidecar
+        run: |
+          uv run ruff check .
+          uv run python -m py_compile soul_sidecar.py
+
+      - name: Run Sidecar unit tests
+        working-directory: sidecar
+        run: uv run pytest

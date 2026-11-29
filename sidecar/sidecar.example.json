@@ -1,0 +1,14 @@
+{
+  "name": "line-soul-sidecar",
+  "description": "LINE Soul Bot optional local Antigravity thinking bridge",
+  "command": "uv",
+  "args": [
+    "run",
+    "--project",
+    "/ABSOLUTE/PATH/TO/line-soul-bot/sidecar",
+    "python",
+    "/ABSOLUTE/PATH/TO/line-soul-bot/sidecar/soul_sidecar.py"
+  ],
+  "restartPolicy": "on-failure",
+  "maxRestarts": 10
+}

@@ -1,0 +1,40 @@
+# Dependencies & Build
+node_modules/
+dist/
+.wrangler/
+
+# Secrets & Local Env (絕不上傳 Git)
+.dev.vars
+.env
+.env.*
+!.dev.vars.example
+!.env.example
+*.key
+*.secret
+secrets.json
+secrets.tmp.json
+secrets.tmp.*.json
+*.pyc
+*.pyo
+
+# OS / Editor / Temp
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.tmp
+*.log
+scratch/
+
+# 選配本機 Sidecar 設定、uv 虛擬環境與暫存（含共用密鑰與暫存媒體，絕不上傳 Git）
+sidecar/config.json
+sidecar/tmp_media/
+sidecar/logs/
+sidecar/__pycache__/
+sidecar/.venv/
+sidecar/.pytest_cache/
+sidecar/.ruff_cache/
+.pytest_cache/
+.ruff_cache/
