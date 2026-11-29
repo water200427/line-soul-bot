@@ -169,6 +169,7 @@ npm run logs:tail    # 即時串流 Workers Log
 
 ## 深入文件
 
+* 🤖 **[AI Coding Agent 開發與復現指南 (`AGENTS.md`)](AGENTS.md)** — 專為 AI Agent 設計的檔案地圖、非互動部署 SOP 與實戰避坑紅線
 * 📐 **[架構與擴充指南 (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** — 請求時序圖、D1 Schema、安全性設計與自訂 `ToolProvider` 教學
 * ✨ **[靈魂工程與客製指南 (`docs/PERSONA_GUIDE.md`)](docs/PERSONA_GUIDE.md)** — 去 AI 味原理、五套模板參數詳解與自寫角色技巧
 * 💎 **[課金模式與本機 Sidecar 指南 (`docs/PAID_TIER_AND_SIDECAR.md`)](docs/PAID_TIER_AND_SIDECAR.md)** — 解鎖 Google API 原生搜尋／自動記憶，或接上 Antigravity Pro 額度

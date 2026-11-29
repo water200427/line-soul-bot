@@ -177,6 +177,7 @@ uv run pytest
 
 ## Documentation
 
+* 🤖 **[AI Agent Guide (`AGENTS.md`)](AGENTS.md)** — Fast codebase map, non-interactive agent deployment runbook, and Gemini/LINE guardrails
 * 📐 **[Architecture & Extension Guide (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** *(zh-TW)* — Request sequence diagram, D1 schema, security boundaries, and custom `ToolProvider` guide
 * ✨ **[Persona Engineering Guide (`docs/PERSONA_GUIDE.md`)](docs/PERSONA_GUIDE.md)** *(zh-TW)* — Why the prompts avoid AI-slop and how to craft your own persona
 * 💎 **[Paid Tier & Local `uv` Sidecar Guide (`docs/PAID_TIER_AND_SIDECAR.md`)](docs/PAID_TIER_AND_SIDECAR.md)** *(zh-TW)* — Unlocking native Google Search / Auto-Memory or bridging Antigravity Pro
