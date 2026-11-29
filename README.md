@@ -1,6 +1,6 @@
 # line-soul-bot
 
-> 可自訂「靈魂模板」的擬真 LINE 群組與私聊 AI 夥伴 — 建置於 **Cloudflare Workers + D1 + Google Gemini API**，支援 **0 元免費運行**、**Google API 課金強化**，以及 **選配本機 Antigravity Sidecar 借腦**。
+> A persona-driven, lifelike LINE group & DM AI companion template on **Cloudflare Workers + D1 + Google Gemini API** — supporting **$0 free-tier hosting**, **paid Gemini API upgrades**, and an **optional `uv`-managed local Antigravity Sidecar**.
 
 [![CI](https://github.com/water200427/line-soul-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/water200427/line-soul-bot/actions/workflows/ci.yml)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)](README.md)
@@ -9,166 +9,178 @@
 [![Model](https://img.shields.io/badge/AI-Google%20Gemini%20API-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
----
-
-## 為什麼做這個專案？
-
-大多數 LINE AI Bot 聊起來都有強烈的「客服感」——滿屏 `**粗體**` 與 1.2.3. 條列、過度亢奮、秒回一大段、甚至憑空腦補沒發生過的回憶。
-
-`line-soul-bot` 把「**擬真互動底層引擎**」與「**可抽換的人格靈魂卡**」徹底分離：
-
-* **真人節奏與去 AI 味**：多則短泡泡連發（`|||` 拆分 1～3 則短訊）、依字數補足自然打字延遲、強制清除 Markdown 符號與客服腔。
-* **反幻覺與分寸界線**：僅引用真實對話紀錄與長期記憶，禁止腦補回憶；清楚界定能力邊界與私訊限制。
-* **群組原生體驗**：平常安靜潛水記錄上下文，被 `@mention`、喊喚醒詞或直接對任一泡泡按「回覆（Quote Reply）」時自然接話；支援 LINE `textV2` **真實群組 `@tag` 觸發通知**（含成員在群驗證與純文字降級保護），且全程走**永久免費 Reply API**。
-* **自動看懂自己的頭像**：每 15 分鐘背景檢查 LINE 官方帳號 `pictureUrl`，換頭像自動下載交由 Gemini 視覺分析並記住「上一張舊頭像」，免改程式免重部署。
-* **一鍵切換三種算力檔位**：0 元全免費雲端、Google AI Studio Pay-as-you-go 課金強化（解鎖原生 Google Search Grounding + 雲端旗艦思考 + 背景自動長期記憶），以及選配本機 Antigravity Sidecar 借腦。
+🌐 **Language**: **English** | [繁體中文 (Traditional Chinese)](README.zh-TW.md)
 
 ---
 
-## 系統總覽
+## Why `line-soul-bot`?
+
+Most LINE AI bots instantly feel like customer-support scripts — walls of `**bold**` Markdown, numbered lists, overly enthusiastic emojis, instant millisecond replies, and hallucinated "shared memories."
+
+`line-soul-bot` cleanly decouples a **lifelike chat engine** from **swappable persona cards**:
+
+* **Human-like Pacing & Anti-AI-Slop**: Splits replies into 1–3 short natural chat bubbles (`|||`), adds word-length-based typing delay (`1.8s–4.5s`), and strips raw Markdown syntax automatically.
+* **Strict Memory & Boundaries**: Grounds answers strictly in real room history and per-room long-term memory notes — never fabricates shared past events, and knows how to decline out-of-scope requests naturally.
+* **Native Group Chat UX**: Passively buffers group context without interrupting; responds only when `@mentioned`, triggered by custom keywords, or quoted via **Quote Reply** on any of its bubbles. Supports real LINE `textV2` `@mentions` (with live membership checks and plain-text fallback) — all over LINE's **unlimited free Reply API**.
+* **Self-Aware Avatar Vision Sync**: Checks its own LINE Official Account `pictureUrl` every 15 minutes in the background; when you change the bot's avatar, Gemini Vision automatically describes the new look and remembers the previous one — zero code changes or redeploys required.
+* **Flexible 3-Tier Compute Architecture**: Run 100% free on AI Studio Free Tier, flip one flag (`API_TIER = "paid"`) to unlock native Google Search Grounding + cloud thinking models + background Auto-Memory, or attach the optional local `uv` Antigravity Sidecar.
+
+---
+
+## Architecture Overview
 
 ```mermaid
 flowchart LR
-    U["LINE 群組 / 私聊"] -->|Webhook + HMAC-SHA256| W["Cloudflare Worker (Hono)"]
-    W <--> D1[("Cloudflare D1\n對話記憶 / 長期筆記 / 頭像狀態 / 任務佇列")]
-    W -->|可插拔免費工具| T["ToolProvider\nTWSE / Yahoo / Open-Meteo / RSS"]
-    W -->|free / paid 雙模式| G["Google Gemini API\n三層容錯 / 原生搜尋 / 思考 / 看圖"]
-    S["選配本機 Sidecar\nAntigravity Pro 額度"] -.->|D1 輪詢 / 無須開 Port| W
-    W -->|免費 Reply API\n多泡 + textV2 @tag| U
+    U["LINE Group / DM"] -->|Webhook + HMAC-SHA256| W["Cloudflare Worker (Hono)"]
+    W <--> D1[("Cloudflare D1\nChat History / Long-Term Memory / Profile / Job Queue")]
+    W -->|Pluggable Free Tools| T["ToolProvider\nTWSE / Yahoo / Open-Meteo / RSS"]
+    W -->|Free / Paid Tiers| G["Google Gemini API\n3-Tier Fallback / Grounding / Thinking / Vision"]
+    S["Optional Local Sidecar\n(uv + Antigravity Pro)"] -.->|D1 Polling / No Tunnel Needed| W
+    W -->|Free Reply API\nMulti-Bubble + textV2 @tag| U
 ```
 
 ---
 
-## 內建 5 套靈魂模板（細節皆可單獨覆寫）
+## 5 Built-in Soul Presets (Fully Customizable)
 
-只需在 [`config/persona.ts`](config/persona.ts) 選定 `preset`，底下名字、喚醒詞、性格細節、語氣禁區、泡泡風格、溫度與自選股清單皆可像填空一樣微調：
+Pick a `preset` in [`config/persona.ts`](config/persona.ts) and override any field (name, trigger keywords, personality traits, tone guardrails, bubble rhythm, temperature, background lore, or stock watchlists):
 
-| Preset ID | 模板名稱 | 預設名字 | 風格特色 |
+| Preset ID | Style | Default Name | Personality Vibe |
 | :--- | :--- | :--- | :--- |
-| `lazy-friend` | 🛋️ 慵懶沙發友 | 小悠 | 文靜鬆弛、有生活感、偶爾冷靜小吐槽的細心朋友（經典原型） |
-| `sharp-buddy` | 😼 嘴硬心軟損友 | 阿哲 | 反應快、愛精準淡淡吐槽但永遠最靠譜，最適合死黨／實驗室群 |
-| `calm-partner` | 📋 低調靠譜搭檔 | 米拉 | 去客服腔的聰明同事風：先講結論、邏輯清楚，適合專案／讀書會群 |
-| `midnight-radio` | 🌙 深夜慢拍傾聽者 | 小夏 | 溫柔安靜、先接住情緒但不說教不灌雞湯，適合一對一陪伴 |
-| `custom` | 🎨 空白自訂畫布 | 小幫手 | 完整保留底層擬真互動引擎，靈魂從零自由填寫 |
+| `lazy-friend` | 🛋️ Couch-Chilling Friend | 小悠 | Calm, relaxed, attentive everyday friend with subtle dry wit (signature preset) |
+| `sharp-buddy` | 😼 Sharp-Tongued Buddy | 阿哲 | Fast-paced, playful dry sarcasm yet always the most reliable friend in lab/friend groups |
+| `calm-partner` | 📋 Reliable Co-Pilot | 米拉 | Zero-fluff, conclusion-first teammate for project groups, study circles, and planning |
+| `midnight-radio` | 🌙 Late-Night Listener | 小夏 | Gentle, unhurried, empathetic listener — validates feelings without lecturing |
+| `custom` | 🎨 Blank Canvas | 小幫手 | Keeps the entire lifelike engine intact so you can craft a persona from scratch |
 
-> 詳細調校哲學與客製教學請見 [`docs/PERSONA_GUIDE.md`](docs/PERSONA_GUIDE.md)。
+> Deep dive into persona engineering and tuning: [`docs/PERSONA_GUIDE.md`](docs/PERSONA_GUIDE.md) *(zh-TW)*
 
 ---
 
-## 三種運行檔位對比
+## Compute Tiers Comparison
 
-| 能力項目 | 🆓 Free 免費雲端版 | 💎 Paid 課金雲端版 | 💻 選配本機 Sidecar |
+| Capability | 🆓 Free Cloud Tier | 💎 Paid Cloud Tier | 💻 Optional Local Sidecar (`uv`) |
 | :--- | :--- | :--- | :--- |
-| **費用** | 0 元（AI Studio Free Tier + CF Free） | Google AI Studio 按量計費（小群極省） | 使用本機 Antigravity 訂閱額度 |
-| **即時資訊查詢** | 內建免 Key 工具（台美股／天氣／新聞 RSS） | **Gemini 原生 Google Search Grounding**（餐廳、攻略、冷門時事全查得到） | 透過本機 `search_web` 聯網查證 |
-| **`/think` 與 `/deep`** | 雲端免費模型認真思考 | **純雲端高階／旗艦模型**＋高思考預算，24 小時免開電腦 | 本機多模型切換（Hydrogen / Neon / Claude 等），離線自動降級雲端 |
-| **每房長期記憶** | 手動或搭配 Sidecar 更新 | **雲端背景自動萃取（Auto-Memory）**，每累積 N 則自動更新筆記 | 每次借腦順手整理更新並回寫 D1 |
-| **開啟方式** | `API_TIER = "free"`（預設） | `API_TIER = "paid"` | 額外設定 `SIDECAR_SECRET` 並執行 `sidecar/soul_sidecar.py` |
+| **Cost** | $0 (AI Studio Free Tier + CF Free) | Google AI Studio pay-as-you-go (pennies/mo for small groups) | Uses your local Antigravity subscription quota |
+| **Live Information** | Built-in keyless tools (stocks, Taiwan weather, Google News RSS) | **Native Gemini Google Search Grounding** (restaurants, guides, niche live info) | Local `search_web` verification |
+| **`/think` & `/deep`** | Cloud free-tier serious mode | **100% Cloud Flagship Models** + high `thinkingBudget` (no PC required) | Multi-model local routing (Hydrogen / Neon / Claude) with auto cloud fallback |
+| **Long-Term Memory** | Manual or updated via Sidecar | **Cloud Background Auto-Memory** (distills real facts every N messages) | Updated automatically alongside every `/think` or `/deep` reply |
+| **How to Enable** | `API_TIER = "free"` *(default)* | `API_TIER = "paid"` | Set `SIDECAR_SECRET` and run `sidecar/` via `uv` |
 
-> ⚠️ **常見釐清**：Google AI Pro（Google One）訂閱額度與 Google AI Studio Developer API 計費為兩套獨立計費系統。完整設定與成本估算請見 [`docs/PAID_TIER_AND_SIDECAR.md`](docs/PAID_TIER_AND_SIDECAR.md)。
+> **Billing Note**: Google AI Pro (Google One) subscriptions and Google AI Studio Developer API billing are separate systems. See [`docs/PAID_TIER_AND_SIDECAR.md`](docs/PAID_TIER_AND_SIDECAR.md) *(zh-TW)* for setup details and cost-control tips.
 
 ---
 
-## 5 分鐘快速部署（Quick Start）
+## 5-Minute Quick Start
 
-### 前置準備
-1. **Node.js >= 20**
-2. **LINE Developers Messaging API Channel**：取得 `Channel secret` 與 `Channel access token`，並於後台開啟 **Webhook**、關閉預設自動回覆、開啟「允許加入群組」。
-3. **Google AI Studio API Key**：於 [aistudio.google.com](https://aistudio.google.com/) 建立免費或綁定計費的 API Key。
-4. **Cloudflare 帳號**：免費方案即可（每天 10 萬次 Workers 請求 + D1 免費額度）。
+### Prerequisites
+1. **Node.js >= 20** (macOS / Linux / Windows)
+2. **LINE Developers Messaging API Channel**: Get your `Channel secret` and `Channel access token`, enable **Webhook**, disable default auto-reply, and enable "Allow bot to join group chats."
+3. **Google AI Studio API Key**: Create a free or billing-enabled key at [aistudio.google.com](https://aistudio.google.com/).
+4. **Cloudflare Account**: Free plan works out of the box (100k Workers requests/day + D1 free tier).
 
-### 一鍵初始化與上雲
+### Setup & Deploy
 
 ```bash
-# 1. 下載並安裝相依套件（或在 GitHub 右上角點擊 "Use this template" 建立自己的專屬 Repo）
+# 1. Clone the repo (or click "Use this template" on GitHub to create your own repo)
 git clone https://github.com/water200427/line-soul-bot.git
 cd line-soul-bot
 npm install
 
-# 2. 互動式設定精靈（選靈魂模板、自訂名字、選 free 或 paid 檔位）
+# 2. Run the interactive setup wizard (choose preset, name, tools, and free/paid tier)
 npm run setup
 
-# 3. 登入 Cloudflare 並建立 D1 資料庫（將輸出的 database_id 貼回 wrangler.toml）
+# 3. Log in to Cloudflare and create your D1 database (paste the database_id into wrangler.toml)
 npx wrangler login
 npx wrangler d1 create line-soul-bot-db
 
-# 4. 套用 D1 資料表初始化
+# 4. Apply remote D1 schema migrations
 npm run db:init:remote
 
-# 5. 上傳機密金鑰（全平台通用，macOS / Linux / Windows 皆可直接執行）
+# 5. Upload secrets safely (cross-platform: macOS / Linux / Windows)
 npm run secrets:upload
 
-# 6. 驗證型別、執行單元測試並部署上雲
+# 6. Typecheck, run unit tests, and deploy
 npm run check
 npm run deploy
 ```
 
-最後將部署完成的網址 `https://<你的-worker>.workers.dev/webhook` 貼到 LINE Developers 的 **Webhook URL** 並按下 **Verify**，立刻開始聊天！
+Paste your deployed endpoint `https://<your-worker>.workers.dev/webhook` into the LINE Developers Console **Webhook URL**, click **Verify**, and start chatting!
 
 ---
 
-## 內建指令一覽
+## Built-in Commands
 
-| 指令 | 適用範圍 | 功能說明 |
+| Command | Scope | Description |
 | :--- | :--- | :--- |
-| `/help` | 群組 / 私聊 | 顯示角色使用說明與目前啟用能力 |
-| `/status` | 群組 / 私聊 | 查看 API 檔位、模型鏈、自動記憶、Sidecar 與頭像同步狀態 |
-| `/summary [補充]` | 群組 / 私聊 | 單則整理近期討論話題、已決定事項與待辦 |
-| `/think <問題>`（`/想`） | 白名單 / 私聊 | 認真思考與查證模式（有條理詳答） |
-| `/deep <問題>`（`/深想`） | 白名單 / 私聊 | 旗艦深度分析模式（複雜架構／決策比較） |
-| `/memory [clear]`（`/記憶`） | 白名單 / 私聊 | 查看或清空本聊天室專屬長期記憶筆記 |
-| `/clear [all]` | 群組 / 私聊 | 清除近期對話（加 `all` 連長期記憶一併清除） |
-| `/whoami` | 群組 / 私聊 | 查詢自己的 LINE `userId` 與 `roomId`（設定白名單專用） |
-| `/persona` | 僅私聊 | 檢視目前套用的靈魂卡參數與工具開關 |
-| `/benchmark` | 僅私聊 | 平行實測你的 Gemini API Key 對各候選模型的可用性與延遲 |
-| `/sync-profile [force]` | 僅私聊 | 立即偵測並以 Gemini 看圖同步最新 LINE 頭像 |
-| `/set-status <20字內>` | 僅私聊 | 免重部署同步狀態消息記憶 |
+| `/help` | Group / DM | Show persona usage guide and active runtime capabilities |
+| `/status` | Group / DM | Inspect API tier, model chain, auto-memory, Sidecar heartbeat, and avatar sync |
+| `/summary [note]` | Group / DM | Summarize recent group discussion, decisions, and open action items |
+| `/think <prompt>` (`/想`) | Allowlist / DM | Structured reasoning and fact-checking mode |
+| `/deep <prompt>` (`/深想`) | Allowlist / DM | Flagship deep analysis mode for complex decisions or architecture |
+| `/memory [clear]` (`/記憶`) | Allowlist / DM | Inspect or clear the room's long-term memory notes |
+| `/clear [all]` | Group / DM | Clear short-term chat buffer (add `all` to also wipe long-term memory) |
+| `/whoami` | Group / DM | Display your LINE `userId` and `roomId` for allowlist configuration |
+| `/persona` | DM only | View active persona card parameters and enabled tool providers |
+| `/benchmark` | DM only | Benchmark candidate Gemini models' latency and availability on your API key |
+| `/sync-profile [force]` | DM only | Manually trigger LINE avatar vision sync immediately |
+| `/set-status <text>` | DM only | Sync the bot's status message memory (max 20 chars) without redeploying |
 
 ---
 
-## 專案結構
+## Project Structure
 
 ```text
 line-soul-bot/
 ├── config/
-│   ├── persona.ts          # ★ 你的靈魂設定入口（選 preset + 局部覆寫）
-│   └── templates.ts        # 5 套預設靈魂模板庫
+│   ├── persona.ts          # ★ Single entry point for persona selection & partial overrides
+│   └── templates.ts        # 5 curated anti-AI-slop persona presets
 ├── src/
-│   ├── index.ts            # Hono Webhook、指令路由、背景自動記憶與選配 Sidecar API
-│   ├── persona-engine.ts   # 模板合併、free/paid 檔位解析與動態 System Prompt 組裝
-│   ├── gemini.ts           # Gemini API 呼叫層（原生搜尋、三層容錯、思考鏈、記憶萃取、看圖）
-│   ├── line.ts             # HMAC-SHA256 驗簽、Reply 多泡與群組 textV2 真實 @標註
-│   ├── db.ts               # Cloudflare D1 存取封裝與節流控制
-│   ├── tools.ts            # 可插拔 ToolProvider 免費即時工具框架
-│   └── types.ts            # 全域 TypeScript 型別定義
+│   ├── index.ts            # Hono webhook, command router, auto-memory, optional Sidecar API
+│   ├── persona-engine.ts   # Preset merger, free/paid feature resolver & dynamic prompt builder
+│   ├── gemini.ts           # Gemini API client (grounding, 3-tier fallback, thinking, vision)
+│   ├── line.ts             # HMAC-SHA256 verification, multi-bubble Reply & textV2 @mentions
+│   ├── db.ts               # Cloudflare D1 queries, room isolation & throttling
+│   ├── tools.ts            # Pluggable ToolProvider framework for free live data
+│   └── types.ts            # Shared TypeScript definitions
 ├── migrations/
-│   └── 0001_init.sql       # 完整整合版 D1 初始化 Schema
-├── sidecar/                # （選配）本機 Antigravity 借腦 Python 服務（標準 uv 專案 + pyproject.toml）
-├── scripts/                # 全平台 Node.js 工具（setup、D1 migration、secrets 上傳、雲端查日誌）
-├── tests/                  # Vitest 單元測試套件
-└── docs/                   # 系統架構、靈魂調校與課金／Sidecar 深度文件
+│   └── 0001_init.sql       # Consolidated D1 initialization schema
+├── sidecar/                # Optional local Antigravity Python bridge (standard uv project)
+├── scripts/                # Cross-platform Node.js CLI scripts (setup, migrate, secrets, logs)
+├── tests/                  # Vitest unit test suite
+├── docs/                   # Architecture, Persona Guide & Paid/Sidecar documentation
+├── README.md               # English README (default)
+└── README.zh-TW.md         # Traditional Chinese README
 ```
 
 ---
 
-## 開發與維運指令
+## Development & Operations
 
 ```bash
-npm run dev          # 本機 Wrangler 開發伺服器
-npm run typecheck    # TypeScript 嚴格型別檢查
-npm test             # 執行 Vitest 單元測試
-npm run check        # 型別檢查 + 單元測試一次驗證
-npm run logs         # 查詢雲端最近 20 筆診斷日誌（自動讀取 wrangler.toml D1 名稱）
-npm run logs:errors  # 只查看 WARN / ERROR
-npm run logs:tail    # 即時串流 Workers Log
+npm run dev          # Local Wrangler dev server
+npm run typecheck    # Strict TypeScript typecheck
+npm test             # Run Vitest unit tests
+npm run check        # Run typecheck + unit tests
+npm run logs         # View latest 20 cloud diagnostic logs from D1
+npm run logs:errors  # Filter WARN / ERROR logs only
+npm run logs:tail    # Stream live Cloudflare Workers logs
 ```
 
-## 深入文件
+For the optional Python Sidecar (`sidecar/`):
 
-* 📐 **[架構與擴充指南 (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** — 請求時序圖、D1 Schema、安全性設計與自訂 `ToolProvider` 教學
-* ✨ **[靈魂工程與客製指南 (`docs/PERSONA_GUIDE.md`)](docs/PERSONA_GUIDE.md)** — 去 AI 味原理、五套模板參數詳解與自寫角色技巧
-* 💎 **[課金模式與本機 Sidecar 指南 (`docs/PAID_TIER_AND_SIDECAR.md`)](docs/PAID_TIER_AND_SIDECAR.md)** — 解鎖 Google API 原生搜尋／自動記憶，或接上 Antigravity Pro 額度
-* 🤝 **[貢獻指南 (`CONTRIBUTING.md`)](CONTRIBUTING.md)** | 🔒 **[安全政策 (`SECURITY.md`)](SECURITY.md)** | 📝 **[更新日誌 (`CHANGELOG.md`)](CHANGELOG.md)**
+```bash
+cd sidecar
+uv run ruff check .
+uv run pytest
+```
+
+## Documentation
+
+* 📐 **[Architecture & Extension Guide (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** *(zh-TW)* — Request sequence diagram, D1 schema, security boundaries, and custom `ToolProvider` guide
+* ✨ **[Persona Engineering Guide (`docs/PERSONA_GUIDE.md`)](docs/PERSONA_GUIDE.md)** *(zh-TW)* — Why the prompts avoid AI-slop and how to craft your own persona
+* 💎 **[Paid Tier & Local `uv` Sidecar Guide (`docs/PAID_TIER_AND_SIDECAR.md`)](docs/PAID_TIER_AND_SIDECAR.md)** *(zh-TW)* — Unlocking native Google Search / Auto-Memory or bridging Antigravity Pro
+* 🤝 **[Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md)** | 🔒 **[Security Policy (`SECURITY.md`)](SECURITY.md)** | 📝 **[Changelog (`CHANGELOG.md`)](CHANGELOG.md)**
 
 ---
 
