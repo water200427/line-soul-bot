@@ -186,4 +186,4 @@ uv run pytest
 
 ## Credits
 
-Built collaboratively by [@water200427](https://github.com/water200427) and **Antigravity** (Google DeepMind).
+Built collaboratively by [@water200427](https://github.com/water200427) and **Antigravity** (powered by **Gemini 4 Neon**, Google DeepMind).
